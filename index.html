@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Debris Finder & Visualizer</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/themes.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-theme">
+    <div class="container">
+        <!-- Header -->
+       <header class="header">
+    <div class="logo">
+        <h1>Space Debris Visualizer</h1>
+        <p>Track, Analyze & Explore Orbital Debris</p>
+    </div>
+    <div class="header-controls">
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light mode">
+            <span class="theme-icon">🌙</span>
+        </button>
+    </div>
+</header>
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+          
+<nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="history">History</button>
+    <button class="tab-btn" data-tab="statistics">Statistics</button>
+    <button class="tab-btn" data-tab="search">AI Search</button>
+</nav>
+
+                <!-- Filters Panel -->
+                <div class="filters-panel">
+                    <h3>Filters</h3>
+                    <div class="filter-group">
+                        <label for="orbit-filter">Orbit Type</label>
+                        <select id="orbit-filter" class="filter-select">
+                            <option value="all">All Orbits</option>
+                            <option value="leo">Low Earth Orbit</option>
+                            <option value="meo">Medium Earth Orbit</option>
+                            <option value="geo">Geostationary Orbit</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="size-filter">Size Range</label>
+                        <select id="size-filter" class="filter-select">
+                            <option value="all">All Sizes</option>
+                            <option value="small">Small (1-10 cm)</option>
+                            <option value="medium">Medium (10 cm - 1 m)</option>
+                            <option value="large">Large (> 1 m)</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="year-filter">Year Added</label>
+                        <select id="year-filter" class="filter-select">
+                            <option value="all">All Years</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                        </select>
+                    </div>
+                    <button id="apply-filters" class="btn-primary">Apply Filters</button>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Overview Tab -->
+                <div id="overview-tab" class="tab-content active">
+                    <div class="dashboard-grid">
+                        <!-- Stats Cards -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3>Total Debris</h3>
+                                <div class="stat-value" id="total-debris">23,456</div>
+                                <div class="stat-trend up">+5% from last year</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Active Tracking</h3>
+                                <div class="stat-value" id="active-tracking">18,923</div>
+                                <div class="stat-trend up">+2% from last month</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Risk Level</h3>
+                                <div class="stat-value" id="risk-level">Medium</div>
+                                <div class="stat-trend down">-3% from last quarter</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Recent Additions</h3>
+                                <div class="stat-value" id="recent-additions">127</div>
+                                <div class="stat-trend up">+12% from last month</div>
+                            </div>
+                        </div>
+
+                        <!-- 3D Globe Visualization -->
+                        <div class="visualization-container">
+                            <div class="section-header">
+                                <h2>Orbital Debris Visualization</h2>
+                                <div class="visualization-controls">
+                                    <button id="rotate-toggle" class="btn-secondary">Pause Rotation</button>
+                                    <button id="reset-view" class="btn-secondary">Reset View</button>
+                                </div>
+                            </div>
+                            <div id="globe-container" class="globe-container">
+                                <!-- Three.js globe will be rendered here -->
+                                <div class="globe-loading">Loading 3D Visualization...</div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row -->
+                        <div class="charts-row">
+                            <div class="chart-container">
+                                <h3>Debris by Orbit Type</h3>
+                                <canvas id="orbit-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h3>Debris Size Distribution</h3>
+                                <canvas id="size-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="history-tab" class="tab-content">
+                    <div class="section-header">
+                        <h2>Debris History Timeline</h2>
+                    </div>
+                    <div class="timeline-container">
+                        <div class="timeline">
+                            <!-- Timeline items will be dynamically generated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Tab -->
+                <div id="statistics-tab" class="tab-content">
+                    <div class="section-header">
+                        <h2>Detailed Statistics</h2>
+                    </div>
+                    <div class="stats-dashboard">
+                        <div class="chart-container full-width">
+                            <h3>Debris Growth Over Time</h3>
+                            <canvas id="growth-chart"></canvas>
+                        </div>
+                        <div class="stats-cards-horizontal">
+                            <div class="stat-card-horizontal">
+                                <h4>Most Crowded Orbits</h4>
+                                <div class="stat-list" id="crowded-orbits">
+                                    <!-- Will be populated by JS -->
+                                </div>
+                            </div>
+                            <div class="stat-card-horizontal">
+                                <h4>Largest Debris Objects</h4>
+                                <div class="stat-list" id="largest-debris">
+                                    <!-- Will be populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Search Tab -->
+                <div id="search-tab" class="tab-content">
+                    <div class="ai-search-container">
+                        <div class="section-header">
+                            <h2>AI Search Agent</h2>
+                            <p>Ask questions about space debris in natural language</p>
+                        </div>
+                        
+                        <div class="chat-interface">
+                            <div class="chat-messages" id="chat-messages">
+                                <div class="message ai-message">
+                                    <div class="message-avatar">AI</div>
+                                    <div class="message-content">
+                                        <p>Hello! I'm your Space Debris Assistant. You can ask me questions like:</p>
+                                        <ul>
+                                            <li>"Show me debris near Earth orbit from 2020"</li>
+                                            <li>"What's the largest piece of debris in LEO?"</li>
+                                            <li>"Show debris by size category"</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="chat-input-container">
+                                <input type="text" id="chat-input" placeholder="Ask about space debris..." class="chat-input">
+                                <button id="send-message" class="btn-primary">Send</button>
+                            </div>
+                        </div>
+                        
+                        <div class="search-results" id="search-results">
+                            <!-- AI search results will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+  <script src="js/data.js"></script>
+    <script src="js/visualization.js"></script>
+    <script src="js/ai-agent.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
